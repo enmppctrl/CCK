@@ -70,7 +70,7 @@
       event.preventDefault();
       opener = link;
       image.alt = thumb.alt;
-      title.textContent = link.closest('figure').querySelector('figcaption').textContent;
+      title.textContent = link.closest('figure')?.querySelector('figcaption')?.textContent || thumb.alt;
       image.style.width = '';
       image.style.height = '';
       stage.style.width = '';

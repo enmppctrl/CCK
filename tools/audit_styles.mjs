@@ -5,7 +5,9 @@ import { resolve, extname, sep } from 'node:path';
 // Run with Node 22+, then open the printed URL in a browser.
 const root = resolve(import.meta.dirname, '..');
 const harness = `<!doctype html><meta charset="utf-8"><body><script>
-const pages = ['index.html', 'obmernyy-plan.html', 'obmernyy-plan-2.html'];
+const pages = ['index.html', 'obmernyy-plan.html', 'obmernyy-plan-2.html',
+  'priemka.html', 'panel.html', 'video-klientu.html', 'video-marketing.html',
+  'vlagomer.html', 'nachisleniya.html', 'otpusk.html'];
 const results = [];
 async function run() {
   for (const width of [1440, 1280, 1024, 390]) {
@@ -34,7 +36,7 @@ async function run() {
         const s = win.getComputedStyle(el);
         return [s.fontSize, s.color, s.backgroundColor, s.padding, s.borderRadius, s.borderLeftWidth];
       };
-      results.push({ width, page, client: doc.documentElement.clientWidth,
+      results.push({ width, page, withContents: Boolean(doc.querySelector('.sidebar')), client: doc.documentElement.clientWidth,
         scroll: doc.documentElement.scrollWidth, header: measure('.topbar-inner'),
         logo: measure('.brand-logo'), layout: measure('.layout, .index-main'),
         article: measure('.article'), h1: measure('h1'), h2: measure('.article h2'),
@@ -80,12 +82,17 @@ try {
   for (const width of [1440, 1280, 1024, 390]) {
     const group = results.filter(result => result.width === width);
     const signature = result => JSON.stringify([result.header.x, result.header.w, result.header.h,
-      result.logo.x, result.logo.w, result.h1.font, result.h1.family]);
+      result.logo.x, result.logo.w]);
     if (new Set(group.map(signature)).size !== 1) throw new Error(`Header or typography differs at ${width}px`);
     if (group.some(result => result.scroll > width)) throw new Error(`Horizontal overflow at ${width}px`);
     const articles = group.filter(result => result.article);
-    if (articles[0].article.x !== articles[1].article.x || articles[0].article.w !== articles[1].article.w)
-      throw new Error(`Article widths differ at ${width}px`);
+    if (new Set(articles.map(result => JSON.stringify([result.h1.font, result.h1.family]))).size !== 1)
+      throw new Error(`Article typography differs at ${width}px`);
+    for (const withContents of [true, false]) {
+      const sameLayout = articles.filter(result => result.withContents === withContents);
+      if (sameLayout.some(result => result.article.x !== sameLayout[0].article.x || result.article.w !== sameLayout[0].article.w))
+        throw new Error(`Article widths differ at ${width}px (contents: ${withContents})`);
+    }
     if (JSON.stringify(articles[0].components) !== JSON.stringify(articles[1].components))
       throw new Error(`Instruction components differ at ${width}px`);
   }
@@ -93,4 +100,5 @@ try {
 } finally {
   clearTimeout(timer);
   server.close();
+  server.closeAllConnections();
 }
