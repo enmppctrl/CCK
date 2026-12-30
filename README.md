@@ -7,6 +7,8 @@
 - `index.html` — главная со списком памяток.
 - `obmernyy-plan-2.html` — действующая страница «Обмерный план».
 - `obmernyy-plan.html` — архивная версия, из каталога не открывается.
+- `obshchenie.html` — памятка об общении ССК с клиентами.
+- `teplovizor.html`, `sklerometr.html` — инструкции готовятся к публикации.
 - `priemka.html`, `panel.html` — приёмка и работа с панелью ССК.
 - `video-klientu.html`, `video-marketing.html`, `vlagomer.html` — съёмка и работа с прибором.
 - `nachisleniya.html`, `otpusk.html` — принципы начислений и кадровый процесс.
